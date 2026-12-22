@@ -1,16 +1,55 @@
 // Mobile Navigation Toggle
 const mobileMenu = document.getElementById('mobile-menu');
 const navLinks = document.querySelector('.nav-links');
+const navbar = document.querySelector('.navbar');
 
 mobileMenu.addEventListener('click', () => {
     navLinks.classList.toggle('active');
+    mobileMenu.classList.toggle('active');
 });
 
 document.querySelectorAll('.nav-links a').forEach(link => {
     link.addEventListener('click', () => {
         navLinks.classList.remove('active');
+        mobileMenu.classList.remove('active');
     });
 });
+
+const updateNavbar = () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 24);
+};
+
+updateNavbar();
+window.addEventListener('scroll', updateNavbar, { passive: true });
+
+// Scroll reveal and staggered card entrances
+const revealTargets = document.querySelectorAll(
+    '.section-title, .service-card, .portfolio-item, .about-image, .about-text, .contact-intro, .contact-form'
+);
+
+revealTargets.forEach((element, index) => {
+    element.classList.add('reveal');
+
+    if (element.classList.contains('service-card') || element.classList.contains('portfolio-item')) {
+        const staggerIndex = index % 3;
+        if (staggerIndex === 1) element.classList.add('reveal-delay');
+        if (staggerIndex === 2) element.classList.add('reveal-delay-2');
+    }
+});
+
+const revealObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+        }
+    });
+}, {
+    threshold: 0.12,
+    rootMargin: '0px 0px -40px'
+});
+
+revealTargets.forEach(element => revealObserver.observe(element));
 
 // Portfolio Category Filter
 const filterBtns = document.querySelectorAll('.filter-btn');
